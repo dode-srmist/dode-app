@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DODE Time-Office Desk</title>
+<meta name="theme-color" content="#1d3a8a">
+<meta name="description" content="SRM Online Time-Office Desk – Directorate of Online Education, SRMIST">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DODE Desk">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1f2937;background:#f5f7fb}
+#app{position:fixed;inset:0;border:0;width:100%;height:100%;background:#fff;display:none}
+#land{max-width:520px;margin:0 auto;padding:28px 18px 40px;text-align:center}
+#land img.logo{max-width:100%;height:auto;margin:10px 0 18px}
+h1{font-size:21px;margin:0 0 4px}p.mu{color:#64748b;margin:4px 0 18px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;margin:14px 0;text-align:left;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card h2{font-size:16px;margin:0 0 8px}.card ol{margin:6px 0 0;padding-left:20px}.card li{margin:4px 0}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:13px 16px;font:600 16px system-ui,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+.pri{background:#1d3a8a;color:#fff}.sec{background:#e8eefc;color:#1d3a8a;margin-top:10px}
+.hide{display:none!important}
+#wait{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#fff;z-index:2;gap:14px;color:#64748b}
+#wait img{width:84px;height:84px}
+#err{max-width:520px;margin:60px auto;padding:20px;text-align:center}
+</style></head><body>
+<iframe id="app" title="DODE Time-Office Desk" allow="clipboard-read; clipboard-write; fullscreen; camera; microphone; autoplay; display-capture"></iframe>
+<div id="wait"><img src="icon-192.png" alt=""><div>Opening the portal…</div></div>
+
+<div id="land">
+ <img class="logo" src="logo.png" alt="SRM Institute of Science and Technology – SRM Online Education">
+ <h1>DODE Time-Office Desk</h1>
+ <p class="mu">Directorate of Online Education · KTR – Chennai</p>
+
+ <button id="inst" class="btn pri hide">⬇ Install the app</button>
+ <div id="done" class="card hide"><h2>✓ Installed</h2>Open <b>DODE Desk</b> from your home screen or app list.</div>
+
+ <div id="ios" class="card hide"><h2>Install on iPhone / iPad</h2><ol>
+  <li>Open this page in <b>Safari</b>.</li>
+  <li>Tap the <b>Share</b> button (square with an arrow ↑).</li>
+  <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+  <li>Tap <b>Add</b>. The <b>DODE Desk</b> icon appears on your home screen.</li></ol></div>
+
+ <div id="manual" class="card hide"><h2>Install on this device</h2><ol>
+  <li><b>Android (Chrome):</b> tap the menu <b>⋮</b> → <b>Install app</b> (or <b>Add to Home screen</b>).</li>
+  <li><b>Computer (Chrome or Edge):</b> click the install icon <b>⊕</b> at the right end of the address bar → <b>Install</b>.</li></ol></div>
+
+ <button id="go" class="btn sec">Continue in the browser</button>
+ <p class="mu" style="margin-top:18px;font-size:13px">Sign in with your registered SRMIST e-mail and the 6-digit code sent to it – the same as the website.</p>
+</div>
+
+<script>
+const URL_OK=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u||'');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const $=id=>document.getElementById(id);
+function openPortal(){
+ if(!URL_OK(window.PORTAL_URL)){document.body.innerHTML='<div id="err"><h2>Portal link not set</h2><p>The administrator must paste the live portal link (ending in <b>/exec</b>) into <b>config.js</b>.</p></div>';return}
+ $('land').classList.add('hide');$('wait').style.display='flex';const f=$('app');f.style.display='block';
+ f.onload=()=>{$('wait').style.display='none'};f.src=window.PORTAL_URL;
+ setTimeout(()=>{$('wait').style.display='none'},15000);
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(standalone||/[?&]open=1/.test(location.search))openPortal();
+else{
+ let ev=null;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('inst').classList.remove('hide');$('manual').classList.add('hide')});
+ addEventListener('appinstalled',()=>{$('inst').classList.add('hide');$('manual').classList.add('hide');$('done').classList.remove('hide')});
+ $('inst').onclick=async()=>{if(!ev)return;ev.prompt();const r=await ev.userChoice;ev=null;$('inst').classList.add('hide');if(r.outcome==='accepted')$('done').classList.remove('hide')};
+ if(ios)$('ios').classList.remove('hide');else setTimeout(()=>{if(!ev)$('manual').classList.remove('hide')},1500);
+ $('go').onclick=openPortal;
+}
+</script>
+</body></html>
