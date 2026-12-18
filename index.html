@@ -64,6 +64,8 @@ function openPortal(){
  f.onload=()=>{$('wait').style.display='none'};f.src=window.PORTAL_URL;
  setTimeout(()=>{$('wait').style.display='none'},15000);
 }
+// v79: when someone signs out inside the portal, load it again fresh for the next user
+addEventListener('message',e=>{if(e.data&&e.data.dode==='restart'&&URL_OK(window.PORTAL_URL)){const f=$('app');if(f.style.display!=='block')return;$('wait').style.display='flex';f.onload=()=>{$('wait').style.display='none'};f.src='about:blank';setTimeout(()=>{f.src=window.PORTAL_URL},50);setTimeout(()=>{$('wait').style.display='none'},15000)}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(standalone||/[?&]open=1/.test(location.search))openPortal();
 else{
